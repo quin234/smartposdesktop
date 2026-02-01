@@ -1,0 +1,344 @@
+<UserControl x:Class="SMARTPOS.Views.POSView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:local="clr-namespace:SMARTPOS.ViewModels"
+             mc:Ignorable="d" 
+             d:DesignHeight="800" d:DesignWidth="1200"
+             d:DataContext="{d:DesignInstance local:POSViewModel}">
+    
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Search and Payment Row -->
+        <Border Grid.Row="0" Background="#2196F3" Padding="16" CornerRadius="8" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Unified Search Field -->
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Search Products" FontSize="12" FontWeight="Medium" Foreground="White" Margin="0,0,0,6"/>
+                    <Grid>
+                        <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                materialDesign:HintAssist.Hint="Enter product name or barcode..."
+                                materialDesign:HintAssist.IsFloating="False"
+                                materialDesign:TextFieldAssist.HasClearButton="True"
+                                Name="SearchTextBox"
+                                FontSize="12"
+                                Padding="12,8"
+                                Background="White"
+                                Foreground="#333"
+                                BorderThickness="0">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="F3" Command="{Binding FocusSearchCommand}"/>
+                                <KeyBinding Key="Enter" Command="{Binding AddSelectedProductCommand}"/>
+                                <KeyBinding Key="Down" Command="{Binding SelectNextProductCommand}"/>
+                                <KeyBinding Key="Up" Command="{Binding SelectPreviousProductCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        
+                        <!-- Dropdown Search Results -->
+                        <Popup IsOpen="{Binding ShowSearchResults}" 
+                               PlacementTarget="{Binding ElementName=SearchTextBox}"
+                               Placement="Bottom"
+                               MaxHeight="200">
+                            <Border Background="White" 
+                                   BorderBrush="#E0E0E0" 
+                                   BorderThickness="1"
+                                   CornerRadius="4"
+                                   MinWidth="300">
+                                <ListBox ItemsSource="{Binding SearchResults}"
+                                        SelectedItem="{Binding SelectedSearchResult}"
+                                        FontSize="12"
+                                        BorderThickness="0"
+                                        Padding="8">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Padding="8">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="Medium"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Category}" 
+                                                              Foreground="#757575" Margin="8,0,8,0"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding SellingPrice, StringFormat='{}{0:C}'}" 
+                                                              Foreground="#2196F3" FontWeight="Medium"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </StackPanel>
+
+                <!-- Paid Amount Input -->
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Paid Amount" FontSize="12" FontWeight="Medium" Foreground="White" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding AmountReceived, UpdateSourceTrigger=PropertyChanged, StringFormat='{}{0:F2}'}"
+                            materialDesign:HintAssist.Hint="0.00"
+                            materialDesign:HintAssist.IsFloating="False"
+                            FontSize="12"
+                            Padding="12,8"
+                            Background="White"
+                            Foreground="#333"
+                            BorderThickness="0">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding SaveSaleCommand}"/>
+                        </TextBox.InputBindings>
+                    </TextBox>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Sales List -->
+        <Border Grid.Row="1" Background="White" BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header -->
+                <Border Grid.Row="0" Background="#F5F5F5" Padding="12,8" CornerRadius="8,8,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition Width="80"/>
+                            <ColumnDefinition Width="40"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Product" FontSize="12" FontWeight="Bold" Foreground="#333"/>
+                        <TextBlock Grid.Column="1" Text="Price" FontSize="12" FontWeight="Bold" Foreground="#333" HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Column="2" Text="Qty" FontSize="12" FontWeight="Bold" Foreground="#333" HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Column="3" Text="Total" FontSize="12" FontWeight="Bold" Foreground="#333" HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Column="4" Text="" FontSize="12" FontWeight="Bold" Foreground="#333"/>
+                    </Grid>
+                </Border>
+
+                <!-- Cart Items -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="8">
+                    <Grid>
+                        <ItemsControl ItemsSource="{Binding CartItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="#F0F0F0" BorderThickness="0,0,0,1" Padding="0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="80"/>
+                                                <ColumnDefinition Width="80"/>
+                                                <ColumnDefinition Width="80"/>
+                                                <ColumnDefinition Width="40"/>
+                                            </Grid.ColumnDefinitions>
+                                            
+                                            <TextBlock Grid.Column="0" 
+                                                      Text="{Binding ProductName}" 
+                                                      FontSize="12" 
+                                                      VerticalAlignment="Center"/>
+                                            
+                                            <TextBlock Grid.Column="1" 
+                                                      Text="{Binding UnitPrice, StringFormat='{}{0:F2}'}" 
+                                                      FontSize="12" 
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="Right"/>
+                                            
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Button Content="-" 
+                                                       Command="{Binding DecreaseQuantityCommand}"
+                                                       Background="#F5F5F5"
+                                                       Foreground="#666"
+                                                       BorderThickness="0"
+                                                       Width="20" 
+                                                       Height="20"
+                                                       FontSize="10"
+                                                       Margin="0,0,4,0"
+                                                       Padding="0">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border Background="{TemplateBinding Background}"
+                                                                   CornerRadius="3">
+                                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                                VerticalAlignment="Center"/>
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
+                                                <TextBlock Text="{Binding Quantity}" 
+                                                          FontSize="12" 
+                                                          VerticalAlignment="Center"
+                                                          Width="20"
+                                                          TextAlignment="Center"/>
+                                                <Button Content="+" 
+                                                       Command="{Binding IncreaseQuantityCommand}"
+                                                       Background="#F5F5F5"
+                                                       Foreground="#666"
+                                                       BorderThickness="0"
+                                                       Width="20" 
+                                                       Height="20"
+                                                       FontSize="10"
+                                                       Margin="4,0,0,0"
+                                                       Padding="0">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border Background="{TemplateBinding Background}"
+                                                                   CornerRadius="3">
+                                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                                VerticalAlignment="Center"/>
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
+                                            </StackPanel>
+                                            
+                                            <TextBlock Grid.Column="3" 
+                                                      Text="{Binding Total, StringFormat='{}{0:F2}'}" 
+                                                      FontSize="12" 
+                                                      FontWeight="Medium"
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="Right"/>
+                                            
+                                            <Button Grid.Column="4" 
+                                                   Command="{Binding RemoveFromCartCommand}"
+                                                   Background="Transparent"
+                                                   Foreground="#F44336"
+                                                   BorderThickness="0"
+                                                   Width="24" 
+                                                   Height="24"
+                                                   FontSize="12"
+                                                   Padding="0"
+                                                   ToolTip="Remove">
+                                                <materialDesign:PackIcon Kind="Close" Width="12" Height="12"/>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        
+                        <!-- Empty State -->
+                        <TextBlock Text="No items in cart. Start by searching for products above." 
+                                  FontSize="12" 
+                                  Foreground="#9E9E9E"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  Margin="0,40"
+                                  Visibility="{Binding CartItems.Count, Converter={StaticResource ZeroCountToVisibilityConverter}}"/>
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- Bottom Summary Row -->
+        <Border Grid.Row="2" Background="#F8F9FA" Padding="16,12" CornerRadius="8" Margin="0,12,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Action Buttons -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <Button Content="Clear Cart" 
+                           Command="{Binding ClearCartCommand}"
+                           Background="#6C757D"
+                           Foreground="White"
+                           BorderThickness="0"
+                           FontSize="12"
+                           Padding="16,8"
+                           Margin="0,0,8,0"
+                           Height="36">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}"
+                                       CornerRadius="6">
+                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                    VerticalAlignment="Center"
+                                                    Margin="{TemplateBinding Padding}"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                    
+                    <Button Content="Hold Sale" 
+                           Command="{Binding HoldSaleCommand}"
+                           Background="#FF9800"
+                           Foreground="White"
+                           BorderThickness="0"
+                           FontSize="12"
+                           Padding="16,8"
+                           Margin="0,0,8,0"
+                           Height="36">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}"
+                                       CornerRadius="6">
+                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                    VerticalAlignment="Center"
+                                                    Margin="{TemplateBinding Padding}"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                    
+                    <Button Content="Complete Sale" 
+                           Command="{Binding SaveSaleCommand}"
+                           Background="#4CAF50"
+                           Foreground="White"
+                           BorderThickness="0"
+                           FontSize="12"
+                           FontWeight="Medium"
+                           Padding="20,8"
+                           Height="36">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}"
+                                       CornerRadius="6">
+                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                    VerticalAlignment="Center"
+                                                    Margin="{TemplateBinding Padding}"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+
+                <!-- Summary -->
+                <StackPanel Grid.Column="2" HorizontalAlignment="Right">
+                    <TextBlock Text="Subtotal" FontSize="11" Foreground="#666" HorizontalAlignment="Right"/>
+                    <TextBlock Text="{Binding Subtotal, StringFormat='{}{0:C}'}" 
+                              FontSize="16" 
+                              FontWeight="Bold" 
+                              Foreground="#333" 
+                              HorizontalAlignment="Right"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" HorizontalAlignment="Right">
+                    <TextBlock Text="Change" FontSize="11" Foreground="#666" HorizontalAlignment="Right"/>
+                    <TextBlock Text="{Binding Balance, StringFormat='{}{0:C}'}" 
+                              FontSize="16" 
+                              FontWeight="Bold" 
+                              Foreground="#4CAF50" 
+                              HorizontalAlignment="Right"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

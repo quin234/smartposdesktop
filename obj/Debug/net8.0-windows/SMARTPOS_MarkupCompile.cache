@@ -1,0 +1,20 @@
+﻿SMARTPOS
+1.0.0.0
+
+winexe
+C#
+.cs
+C:\Users\CEEJAY\Desktop\PROJECTS\VsCode Projects\SMARTPOS\obj\Debug\net8.0-windows\
+SMARTPOS
+none
+false
+TRACE;DEBUG;NET;NET8_0;NETCOREAPP
+C:\Users\CEEJAY\Desktop\PROJECTS\VsCode Projects\SMARTPOS\App.xaml
+13-1090930854
+
+38642629185
+2351595936354
+MainWindow.xaml;Views\AddCategoryDialog.xaml;Views\AddProductDialog.xaml;Views\DashboardView.xaml;Views\LoginWindow.xaml;Views\POSView.xaml;Views\ProductsView.xaml;Views\ReportsView.xaml;Views\SettingsView.xaml;Views\SimpleAddCategoryDialog.xaml;Views\SimpleAddProductDialog.xaml;Views\SimpleEditProductDialog.xaml;Views\SimpleProductsView.xaml;
+
+False
+

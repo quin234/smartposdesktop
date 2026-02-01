@@ -1,0 +1,241 @@
+<Window x:Class="SMARTPOS.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        Title="SMARTPOS - Main Dashboard" 
+        Height="800" 
+        Width="1200"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized">
+    
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header Bar -->
+            <materialDesign:ColorZone Grid.Row="0" 
+                                Mode="PrimaryMid" 
+                                Padding="12">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                    <materialDesign:PackIcon Kind="PointOfSale" 
+                                           Width="28" 
+                                           Height="28" 
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,8,0"/>
+                    <TextBlock Text="SMARTPOS" 
+                              FontSize="20" 
+                              FontWeight="Bold"
+                              VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                    <TextBlock Text="{Binding SessionService.CurrentUser.FullName}" 
+                              VerticalAlignment="Center"
+                              Margin="0,0,20,0"/>
+                    <TextBlock Text="{Binding SessionService.CurrentUser.Role}" 
+                              VerticalAlignment="Center"
+                              Margin="0,0,20,0"
+                              FontStyle="Italic"/>
+                    <Button Content="Logout" 
+                           Click="Logout_Click"
+                           Style="{StaticResource MaterialDesignFlatButton}"/>
+                </StackPanel>
+            </DockPanel>
+        </materialDesign:ColorZone>
+
+        <!-- Main Content -->
+        <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="200"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Navigation Menu -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="15">
+                    <TextBlock Text="Navigation" 
+                              FontSize="16" 
+                              FontWeight="Bold"
+                              Margin="0,0,0,20"/>
+
+                    <!-- Owner/Admin Only Navigation -->
+                    <StackPanel Visibility="{Binding IsOwner, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Button Content="Dashboard" 
+                                   Click="Navigation_Click"
+                                   Tag="Dashboard"
+                                   Background="#2196F3"
+                                   Foreground="White"
+                                   BorderThickness="0"
+                                   HorizontalAlignment="Stretch"
+                                   Margin="0,3"
+                                   Height="36"
+                                   FontSize="12"
+                                   FontWeight="Medium">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}"
+                                           CornerRadius="6"
+                                           BorderBrush="{TemplateBinding BorderBrush}"
+                                           BorderThickness="{TemplateBinding BorderThickness}">
+                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                        VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        
+                        <Button Content="Products" 
+                               Click="Navigation_Click"
+                               Tag="Products"
+                               Background="#2196F3"
+                               Foreground="White"
+                               BorderThickness="0"
+                               HorizontalAlignment="Stretch"
+                               Margin="0,3"
+                               Height="36"
+                               FontSize="12"
+                               FontWeight="Medium">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}"
+                                           CornerRadius="6"
+                                           BorderBrush="{TemplateBinding BorderBrush}"
+                                           BorderThickness="{TemplateBinding BorderThickness}">
+                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                        VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        
+                        <Button Content="Sales" 
+                               Click="Navigation_Click"
+                               Tag="Sales"
+                               Background="#2196F3"
+                               Foreground="White"
+                               BorderThickness="0"
+                               HorizontalAlignment="Stretch"
+                               Margin="0,3"
+                               Height="36"
+                               FontSize="12"
+                               FontWeight="Medium">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}"
+                                           CornerRadius="6"
+                                           BorderBrush="{TemplateBinding BorderBrush}"
+                                           BorderThickness="{TemplateBinding BorderThickness}">
+                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                        VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        
+                        <Button Content="Reports" 
+                               Click="Navigation_Click"
+                               Tag="Reports"
+                               Background="#2196F3"
+                               Foreground="White"
+                               BorderThickness="0"
+                               HorizontalAlignment="Stretch"
+                               Margin="0,3"
+                               Height="36"
+                               FontSize="12"
+                               FontWeight="Medium">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}"
+                                           CornerRadius="6"
+                                           BorderBrush="{TemplateBinding BorderBrush}"
+                                           BorderThickness="{TemplateBinding BorderThickness}">
+                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                        VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        
+                        <Separator Margin="0,15,0,15"/>
+                    </StackPanel>
+                    
+                    <!-- All Employees Access -->
+                    <Button Content="Point of Sale" 
+                           Click="Navigation_Click"
+                           Tag="POS"
+                           Background="#4CAF50"
+                           Foreground="White"
+                           BorderThickness="0"
+                           HorizontalAlignment="Stretch"
+                           Margin="0,3"
+                           Height="36"
+                           FontSize="12"
+                           FontWeight="Medium">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}"
+                                       CornerRadius="6"
+                                       BorderBrush="{TemplateBinding BorderBrush}"
+                                       BorderThickness="{TemplateBinding BorderThickness}">
+                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                    VerticalAlignment="Center"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                    
+                    <Separator Margin="0,15,0,15" Visibility="{Binding IsOwner, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                    
+                    <Button Content="Settings" 
+                           Click="Navigation_Click"
+                           Tag="Settings"
+                           Background="#2196F3"
+                           Foreground="White"
+                           BorderThickness="0"
+                           HorizontalAlignment="Stretch"
+                           Margin="0,3"
+                           Height="36"
+                           FontSize="12"
+                           FontWeight="Medium"
+                           Visibility="{Binding IsOwner, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}"
+                                       CornerRadius="6"
+                                       BorderBrush="{TemplateBinding BorderBrush}"
+                                       BorderThickness="{TemplateBinding BorderThickness}">
+                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                    VerticalAlignment="Center"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Content Area -->
+                 <Border Grid.Column="1" 
+                     Background="{DynamicResource MaterialDesignPaper}"
+                     Margin="8">
+                <Frame x:Name="MainContentFrame" 
+                      NavigationUIVisibility="Hidden"
+                      Background="Transparent"/>
+            </Border>
+        </Grid>
+
+        <!-- Status Bar -->
+        <StatusBar Grid.Row="2">
+            <StatusBarItem>
+                <TextBlock Text="Ready"/>
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right">
+                <TextBlock Text="{Binding Source={x:Static sys:DateTime.Now}, StringFormat='yyyy-MM-dd HH:mm:ss'}"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>

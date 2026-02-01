@@ -1,0 +1,104 @@
+Build a lightweight Windows desktop POS application for supermarkets and shops using **C# with .NET (WPF)** and **SQLite** as the local database. The app must be fully offline-first, fast, stable, and easy to use, with all data stored locally on the user’s machine.
+
+STEP 1 – PROJECT SETUP
+Create a WPF desktop application using .NET (latest LTS). Use MVVM architecture with clear separation of Views, ViewModels, and Services. Integrate SQLite with a single local `.db` file stored in the app data directory. Ensure the app runs without internet and requires no external services.
+
+STEP 2 – AUTHENTICATION & ROLES
+Implement a login screen with role-based access: Admin and Cashier. Store users locally with hashed passwords. Admin has full access; Cashier has access only to sales and limited reports. Maintain clean session handling per login.
+
+STEP 3 – UI / UX DESIGN (PRIORITY)
+Design a clean, modern, minimal POS UI optimized for speed:
+
+* Flat design, neutral colors, high contrast
+* Large buttons and readable fonts
+* Keyboard and barcode-scanner friendly
+* Touch-friendly layout
+  Use WPF modern styling (Material/Fluent-inspired). Ensure responsive resizing for different screen sizes.
+
+STEP 4 – DASHBOARD
+Create a dashboard showing:
+
+* Today’s total sales
+* Number of transactions
+* Top-selling products
+* Low-stock alerts
+  Use simple cards and charts. Data loads instantly from SQLite.
+
+STEP 5 – PRODUCTS & CATEGORIES
+Implement product management:
+
+* Add, edit, delete products
+* Fields: name, barcode, category, buying price, selling price, stock quantity
+* Category management
+* Search by name or barcode
+* Fast lookup optimized for checkout
+
+STEP 6 – SALES / CHECKOUT SCREEN (CORE)
+Design the main POS screen:
+
+* Barcode input field (auto-focus)
+* Product search panel
+* Cart list with quantity controls
+* Subtotal, tax (optional), discount, total
+* Payment methods: cash, card, mobile money
+* Complete sale in minimal clicks
+  Save sales and sale items locally in SQLite.
+
+STEP 7 – RECEIPTS & PRINTING
+Generate a receipt after each sale:
+
+* Store receipt data locally
+* Preview receipt in-app
+* Print using thermal receipt printers (ESC/POS compatible)
+* Include shop name, items, totals, date, cashier
+
+STEP 8 – STOCK MANAGEMENT
+Track stock automatically:
+
+* Reduce stock on sale
+* Manual stock in / stock out
+* Low-stock threshold alerts
+* Stock history records
+
+STEP 9 – REPORTS & ANALYTICS
+Implement analytics screens:
+
+* Daily, weekly, monthly sales reports
+* Sales by product and category
+* Profit estimation
+* Best-selling items
+  Allow filtering by date range. Enable export to CSV.
+
+STEP 10 – SETTINGS
+Admin-only settings:
+
+* Shop details (name, logo, receipt footer)
+* Tax configuration
+* Currency
+* Backup & restore database (copy SQLite file)
+* User management
+
+STEP 11 – PERFORMANCE & STABILITY
+Ensure:
+
+* Fast startup
+* Indexed SQLite queries
+* No UI blocking (use async operations)
+* Graceful error handling
+
+STEP 12 – DISTRIBUTION
+Prepare the app for Windows deployment:
+
+* Single installer or portable executable
+* No external dependencies required
+* Easy local backup and restore
+
+FINAL REQUIREMENTS
+
+* Fully local SQLite storage
+* Clean, modern, professional POS UI
+* Simple to learn for cashiers
+* Accurate analytics for owners
+* Production-ready Windows desktop application
+
+Implement all features step by step following this structure, prioritizing usability, performance, and clean UI design.
